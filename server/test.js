@@ -1,0 +1,1 @@
+const axios = require('axios'); axios.get('https://query1.finance.yahoo.com/v8/finance/chart/NQ=F?interval=5m', {headers: {'User-Agent': 'Mozilla/5.0'}}).then(r => console.log(r.data.chart.result[0].meta.symbol)).catch(e => console.log(e.message));
