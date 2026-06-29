@@ -1,12 +1,13 @@
-import React from 'react';
+import React, { useId } from 'react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 
-export default function LineChartWidget({ data, dataKey, color }) {
+const LineChartWidget = React.memo(({ data, dataKey, color }) => {
+  const gradientId = useId();
   return (
-    <ResponsiveContainer width="100%" height="100%">
+    <ResponsiveContainer width="100%" height={380}>
       <AreaChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
         <defs>
-          <linearGradient id="colorGradient" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
             <stop offset="5%" stopColor={color} stopOpacity={0.8}/>
             <stop offset="95%" stopColor={color} stopOpacity={0}/>
           </linearGradient>
@@ -37,11 +38,13 @@ export default function LineChartWidget({ data, dataKey, color }) {
           dataKey={dataKey} 
           stroke={color} 
           fillOpacity={1} 
-          fill="url(#colorGradient)" 
+          fill={`url(#${gradientId})`} 
           strokeWidth={2}
-          isAnimationActive={true}
+          isAnimationActive={false}
         />
       </AreaChart>
     </ResponsiveContainer>
   );
-}
+});
+
+export default LineChartWidget;

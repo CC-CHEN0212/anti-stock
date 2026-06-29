@@ -1,11 +1,13 @@
 const express = require('express');
 const cors = require('cors');
 const axios = require('axios');
+const path = require('path');
 
 const app = express();
 app.use(cors());
 
-const PORT = 3000;
+// The port Render assigns will be in process.env.PORT
+const PORT = process.env.PORT || 3000;
 
 // Set up User-Agent to avoid blocking
 const headers = {
@@ -143,6 +145,24 @@ app.get('/api/market-trend', async (req, res) => {
     console.error('Error fetching market trend:', error.message);
     res.status(500).json({ error: 'Failed to fetch trend data' });
   }
+});
+
+app.get('/api/ai-analysis', (req, res) => {
+  // Simulate AI processing delay
+  setTimeout(() => {
+    res.json({
+      analysis: "【AI 盤後分析模擬】\n今日大盤呈現震盪整理格局。從法人動向來看，外資持續買超大型權值股，顯示對後市仍抱持正面態度。然而，投信在部分中小型個股出現獲利了結的賣壓。建議投資人近期可關注外資重點佈局的半導體與AI概念股，並留意短期技術面過熱的風險。此為模擬產生的假資料，僅供版面排版參考。"
+    });
+  }, 1500);
+});
+
+// Serve frontend static files in production
+const frontendDistPath = path.join(__dirname, '..', 'dist');
+app.use(express.static(frontendDistPath));
+
+// Fallback to index.html for React Router (if needed)
+app.get(/(.*)/, (req, res) => {
+  res.sendFile(path.join(frontendDistPath, 'index.html'));
 });
 
 app.listen(PORT, () => {

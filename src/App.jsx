@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import './index.css';
 import LineChartWidget from './components/LineChartWidget';
 import InstitutionalRankingWidget from './components/InstitutionalRankingWidget';
+import AiAnalysisWidget from './components/AiAnalysisWidget';
 import { Activity, TrendingUp, Users, Building2, Clock } from 'lucide-react';
 
 function App() {
@@ -10,6 +11,9 @@ function App() {
   const [marketData, setMarketData] = useState({ stockData: [], futuresData: [] });
   const [instData, setInstData] = useState({ foreignBuy: [], foreignSell: [], trustBuy: [], trustSell: [] });
   const [loading, setLoading] = useState(true);
+  
+  const [aiAnalysis, setAiAnalysis] = useState('');
+  const [aiLoading, setAiLoading] = useState(true);
 
   useEffect(() => {
     // Update clock every second
@@ -21,9 +25,11 @@ function App() {
     // Fetch real data from our local backend
     const fetchRealData = async () => {
       try {
+        // Use relative path for production compatibility
+        const API_BASE = import.meta.env.DEV ? 'http://localhost:3000' : '';
         const [trendRes, rankingRes] = await Promise.all([
-          fetch('http://localhost:3000/api/market-trend'),
-          fetch('http://localhost:3000/api/institutional-ranking')
+          fetch(`${API_BASE}/api/market-trend`),
+          fetch(`${API_BASE}/api/institutional-ranking`)
         ]);
         
         const trend = await trendRes.json();
@@ -39,7 +45,22 @@ function App() {
       }
     };
     
+    const fetchAiAnalysis = async () => {
+      try {
+        const API_BASE = import.meta.env.DEV ? 'http://localhost:3000' : '';
+        const res = await fetch(`${API_BASE}/api/ai-analysis`);
+        const data = await res.json();
+        setAiAnalysis(data.analysis);
+      } catch (error) {
+        console.error("Failed to fetch AI analysis:", error);
+        setAiAnalysis("無法取得 AI 分析資料，請稍後再試。");
+      } finally {
+        setAiLoading(false);
+      }
+    };
+
     fetchRealData();
+    fetchAiAnalysis();
   }, []);
 
   const formatDate = (date) => {
@@ -72,6 +93,11 @@ function App() {
           資料時間：{formatDate(currentTime)}
         </div>
       </header>
+
+      {/* AI Analysis Section */}
+      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 20px', width: '100%', boxSizing: 'border-box' }}>
+        <AiAnalysisWidget analysis={aiAnalysis} loading={aiLoading} />
+      </div>
 
       {/* Main Grid */}
       <div className="dashboard-container">
